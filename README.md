@@ -36,6 +36,8 @@ SolarSync is designed for those who want to stay in tune with the natural rhythm
 
 **Good to know:** sunrise and sunset are calculated for the US city you pick, so there's no GPS use, and the watch must be set to that city's time zone. Times are within about 2 minutes. The moon is drawn for the Northern Hemisphere. Don't see your city? Add a line to [`cities.py`](wear-os/cities.py) or open an issue.
 
+**Cities:** Albuquerque, Anchorage, Atlanta, Austin, Boston, Charlotte, Chicago, Cleveland, Dallas, Denver, Detroit, Honolulu, Houston, Kansas City, Las Vegas, Los Angeles, Miami, Minneapolis, Nashville, New Orleans, New York, Okeechobee, Philadelphia, Phoenix, Pittsburgh, Portland, Salt Lake City, San Francisco, Seattle, Washington DC.
+
 **Build it yourself:** you need Python 3 with Pillow, a JDK, and the Android SDK (build-tools 35.0.0 and platform android-35).
 
 ```

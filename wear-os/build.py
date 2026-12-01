@@ -3,7 +3,7 @@
 import math,os,subprocess,shutil,runpy
 from PIL import Image,ImageDraw
 from suncalc import expression
-from cities import CITIES
+from cities import CITIES,DEFAULT
 R=os.path.dirname(os.path.abspath(__file__));B=R+'/out'
 SDK=os.environ.get('ANDROID_HOME',os.path.expanduser('~/Android/Sdk'))
 TOOLS=os.environ.get('BUILD_TOOLS',SDK+'/build-tools/35.0.0')
@@ -103,7 +103,7 @@ sun="""<Group name="sundot" x="0" y="0" width="450" height="450" pivotX="0.5" pi
 hide='<Variant mode="AMBIENT" target="alpha" value="110"/>'
 xml=f'''<?xml version="1.0" encoding="utf-8"?>
 <WatchFace width="450" height="450" clipShape="CIRCLE"><Metadata key="CLOCK_TYPE" value="DIGITAL"/><Metadata key="PREVIEW_TIME" value="10:10:00"/>
-<UserConfigurations><ListConfiguration id="place" displayName="place" defaultValue="{os.environ.get('SOLARSYNC_CITY','0')}">{''.join(f'<ListOption id="{i}" displayName="city_{i}"/>' for i in range(len(CITIES)))}</ListConfiguration><ColorConfiguration id="theme" displayName="theme" defaultValue="{os.environ.get('SOLARSYNC_THEME','0')}"><ColorOption id="0" displayName="theme_pride" colors="#FFC766C1 #FF4D274B #FFDA0075 #FFC766C1 #FF0B4FD0"/><ColorOption id="1" displayName="theme_purple" colors="#FF8A14A8 #FF3A0A48 #FF8A14A8 #FF8A14A8 #FF8A14A8"/></ColorConfiguration></UserConfigurations>
+<UserConfigurations><ListConfiguration id="place" displayName="place" defaultValue="{os.environ.get('SOLARSYNC_CITY',DEFAULT)}">{''.join(f'<ListOption id="{i}" displayName="city_{i}"/>' for i in range(len(CITIES)))}</ListConfiguration><ColorConfiguration id="theme" displayName="theme" defaultValue="{os.environ.get('SOLARSYNC_THEME','0')}"><ColorOption id="0" displayName="theme_pride" colors="#FFC766C1 #FF4D274B #FFDA0075 #FFC766C1 #FF0B4FD0"/><ColorOption id="1" displayName="theme_purple" colors="#FF8A14A8 #FF3A0A48 #FF8A14A8 #FF8A14A8 #FF8A14A8"/></ColorConfiguration></UserConfigurations>
 <Scene backgroundColor="#FF000000"><Group name="active" x="0" y="0" width="450" height="450">{hide}{active}{sun}</Group>
 {slot.replace('<DefaultProviderPolicy',hide+'<DefaultProviderPolicy',1)}{clock}</Scene></WatchFace>'''
 for kv in filter(None,FAKE.split(';')):
