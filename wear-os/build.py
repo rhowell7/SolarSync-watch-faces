@@ -96,7 +96,7 @@ def clk(f,h,z):return f'<DigitalClock x="206" y="174" width="215" height="84"><V
 clock=cond([('[IS_24_HOUR_MODE]',clk('hh:mm','24',72))],clk('h:mm','12',76))
 active=weather+ring(76,72,106,WXC)+ring(32,178,106,STC)+img(65,188,40,'steps')+text(42,232,86,32,25,'%d',('[STEP_COUNT]',),'CENTER','NORMAL')
 active+=ring(90,284,106,HRC)+img(123,296,40,'heart')+text(100,338,86,32,25,'%d',('[HEART_RATE]',),'CENTER','NORMAL')
-active+=img(312,76,26,'ic_sunrise')+img(237,384,26,'ic_sunset')+rect(198,70,3,312)+rect(206,256,190,3)+img(131,49,18,'ic_watch')+text(150,40,72,36,28,'%d%%',('[BATTERY_PERCENT]',))
+active+=img(312,76,26,'ic_sunrise')+img(312,360,26,'ic_sunset')+rect(198,70,3,312)+rect(206,256,190,3)+img(131,49,18,'ic_watch')+text(150,40,72,36,28,'%d%%',('[BATTERY_PERCENT]',))
 active+=cond([('[IS_24_HOUR_MODE]','<Group name="none" x="0" y="0" width="1" height="1"/>')],text(206,142,80,34,28,'%s',("[HOUR_0_23] &lt; 12 ? &quot;AM&quot; : &quot;PM&quot;",)))+text(206,255,200,66,58,'%d-%d',DATE)+text(206,312,100,34,26,'%s',('[DAY_OF_WEEK_S]',))+moon
 active+='<ListConfiguration id="place">'+''.join(f'<ListOption id="{i}">{place(*p)}</ListOption>' for i,p in enumerate(CITIES))+'</ListConfiguration>\n'
 sun="""<Group name="sundot" x="0" y="0" width="450" height="450" pivotX="0.5" pivotY="0.5"><Transform target="angle" value="180+([HOUR_0_23]*60+[MINUTE])*0.25"/><PartDraw x="0" y="0" width="450" height="450"><Ellipse x="213" y="3" width="24" height="24"><Fill color="#FFF7F700"/></Ellipse></PartDraw></Group>\n"""
