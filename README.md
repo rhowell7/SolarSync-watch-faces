@@ -34,7 +34,7 @@ SolarSync is designed for those who want to stay in tune with the natural rhythm
 
 **Phone battery:** install [Phone Battery Complication](https://github.com/amoledwatchfaces/Phone-Battery-Complication-Wear-OS) on your phone and watch, then choose it for the slot at the top.
 
-**Good to know:** sunrise and sunset are calculated for the US city you pick, so there's no GPS use, and the watch must be set to that city's time zone. Times are within about 2 minutes. The moon is drawn for the Northern Hemisphere. Don't see your city? Add a line to [`cities.py`](wear-os/cities.py) or open an issue.
+**Good to know:** sunrise and sunset are calculated for the US city you pick, so there's no GPS use, and the watch must be set to that city's time zone. Times are within about 2 minutes. The moon is drawn for the Northern Hemisphere. Don't see your city? [Add it](#adding-a-city) or [open an issue](https://github.com/rhowell7/SolarSync-watch-faces/issues).
 
 **Cities:** Albuquerque, Anchorage, Atlanta, Austin, Boston, Charlotte, Chicago, Cleveland, Dallas, Denver, Detroit, Honolulu, Houston, Kansas City, Las Vegas, Los Angeles, Miami, Minneapolis, Nashville, New Orleans, New York, Okeechobee, Philadelphia, Phoenix, Pittsburgh, Portland, Salt Lake City, San Francisco, Seattle, Washington DC.
 
@@ -44,6 +44,26 @@ SolarSync is designed for those who want to stay in tune with the natural rhythm
 export ANDROID_HOME=~/Android/Sdk
 python3 wear-os/build.py && python3 wear-os/test_faces.py
 ```
+
+#### Adding a city
+
+Add one line to the **end** of the list in [`wear-os/cities.py`](wear-os/cities.py). (The watch remembers a city by its position in the list, so inserting one in the middle could change what people have already chosen.) For example, Tampa:
+
+```python
+    ('Tampa', 27.9506, -82.4572, -5, E_),
+```
+
+| Part | Example | What it is |
+|---|---|---|
+| Name | `'Tampa'` | Shown on the face. Long names are shrunk to fit |
+| Latitude | `27.9506` | Positive is north |
+| Longitude | `-82.4572` | Positive is east, so US cities are **negative** |
+| UTC offset | `-5` | Hours from UTC in **standard (winter) time**, even if the city has daylight saving: Eastern -5, Central -6, Mountain -7, Pacific -8 |
+| Time zone | `E_` | `E_`, `C_`, `M_` or `P_` for Eastern, Central, Mountain or Pacific, or a full name like `'America/Phoenix'`. Only the tests use it |
+
+To find the coordinates, right-click the city in Google Maps. Then rebuild and test, as above. The tests compare the sun times with NOAA's equations for every day of four years, and check the UTC offset against the time zone. They can't tell whether the coordinates are for the right city, so double-check those.
+
+Cities far enough north to have days without a sunrise or sunset aren't supported, and the moon is drawn for the Northern Hemisphere.
 
 ### Facer version
 
