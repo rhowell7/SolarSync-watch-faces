@@ -1,0 +1,7 @@
+wear-os/out/
+wear-os/*.apk
+wear-os/*.idsig
+*.keystore
+*.jks
+*.p12
+__pycache__/

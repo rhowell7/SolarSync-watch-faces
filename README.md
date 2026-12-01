@@ -12,14 +12,47 @@ SolarSync is designed for those who want to stay in tune with the natural rhythm
 
 ## How to Install
 
-1. Download the [Facer](https://www.facer.io) app on your smartwatch.
+| Your watch | Get it from | Notes |
+|---|---|---|
+| **Wear OS 5 or newer, round** | [GitHub Releases](https://github.com/rhowell7/SolarSync-watch-faces/releases) (native version) | Free, with phone battery. Installs with `adb`, see below |
+| **Older Wear OS, Tizen, others** | [Facer](#try-solarsync-purple-on-facer) | Easiest install |
+| **Google Play** | Not yet | |
+
+> **On Wear OS 6 or newer, the Facer versions are missing features.** Google's newer watch face format doesn't support Facer's sunrise/sunset, location, compass or phone battery data. Use the native version instead.
+
+### Native Wear OS version
+
+<img src="assets/wear-os-active.png" alt="SolarSync native on a Pixel Watch 2" width="300"/>
+
+1. Download `solarsync.apk` from [Releases](https://github.com/rhowell7/SolarSync-watch-faces/releases).
+2. Install [adb](https://developer.android.com/tools/releases/platform-tools) on your computer.
+3. On the watch: **Settings > System > About > Versions**, tap **Build number** 7 times. Then in **Developer options**, turn on **Wireless debugging**.
+4. Tap **Pair new device** and run `adb pair IP:PORT` with the address and code shown.
+5. Run `adb connect IP:PORT` with the address on the main Wireless debugging screen (a different port), then `adb install solarsync.apk`.
+6. Turn **Wireless debugging** off again.
+7. Long-press your watch face, add **SolarSync**, then edit it to choose your **location** and **colors**.
+
+**Phone battery:** install [Phone Battery Complication](https://github.com/amoledwatchfaces/Phone-Battery-Complication-Wear-OS) on your phone and watch, then choose it for the slot at the top.
+
+**Good to know:** sunrise and sunset are calculated for the US city you pick, so there's no GPS use, and the watch must be set to that city's time zone. Times are within about 2 minutes. The moon is drawn for the Northern Hemisphere. Don't see your city? Add a line to [`cities.py`](wear-os/cities.py) or open an issue.
+
+**Build it yourself:** you need Python 3 with Pillow, a JDK, and the Android SDK (build-tools 35.0.0 and platform android-35).
+
+```
+export ANDROID_HOME=~/Android/Sdk
+python3 wear-os/build.py && python3 wear-os/test_faces.py
+```
+
+### Facer version
+
+1. Download the [Facer](https://www.facer.io) app on your phone and watch.
 2. Use the links below to sync your preferred **SolarSync** design to your device.
 3. Enjoy real-time updates on your wellness and daily rhythms!
 
 
 ## Devices Supported
 
-SolarSync works on both round and square watch faces for a seamless experience on various devices.
+The Facer versions work on both round and square watch faces. The native Wear OS version is for round watches, and has been tested on a Pixel Watch 2.
 
 ![Round and Square Watch Face](assets/round-and-square.png)
 
@@ -76,3 +109,9 @@ SolarSync works on both round and square watch faces for a seamless experience o
 - Sun position
 - Nature
 - Solar cycle
+
+---
+
+## License
+
+[MIT](LICENSE). Mods welcome!
