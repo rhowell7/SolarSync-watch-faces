@@ -3,7 +3,7 @@
 import math,os,subprocess,shutil,runpy
 from PIL import Image,ImageDraw
 from suncalc import expression
-from cities import CITIES,DEFAULT
+from cities import CITIES,DAY_FIRST,DEFAULT
 R=os.path.dirname(os.path.abspath(__file__));B=R+'/out'
 SDK=os.environ.get('ANDROID_HOME',os.path.expanduser('~/Android/Sdk'))
 TOOLS=os.environ.get('BUILD_TOOLS',SDK+'/build-tools/35.0.0')
@@ -64,14 +64,15 @@ def img(x,y,w,n):return f'<PartImage x="{x}" y="{y}" width="{w}" height="{w}"><I
 def rect(x,y,w,h):return f'<PartDraw x="{x}" y="{y}" width="{w}" height="{h}"><Rectangle x="0" y="0" width="{w}" height="{h}"><Fill color="{STC}"/></Rectangle></PartDraw>\n'
 def cond(cases,default):
     return '<Condition><Expressions>'+''.join(f'<Expression name="c{i}"><![CDATA[{e}]]></Expression>' for i,(e,_) in enumerate(cases))+'</Expressions>'+''.join(f'<Compare expression="c{i}">{b}</Compare>' for i,(_,b) in enumerate(cases))+f'<Default>{default}</Default></Condition>\n'
-def place(name,lat,lon,std,zone):
-    a,b=(expression(lat,lon,std,w,6 if lat>55 else 4) for w in(0,1))
+def place(cid,name,region,lat,lon,std,zone):
+    a,b=(expression(lat,lon,std,w,6 if lat>50 else 4) for w in(0,1))
     o='<PartDraw x="0" y="0" width="450" height="450"><Arc centerX="225" centerY="225" width="420" height="420" startAngle="0" endAngle="360"><Stroke color="%s" thickness="11"/></Arc></PartDraw>'%DIM
     o+=f'<PartDraw x="0" y="0" width="450" height="450"><Arc centerX="225" centerY="225" width="420" height="420" startAngle="290" endAngle="420" direction="CLOCKWISE"><Transform target="startAngle" value="180+{a}*0.25"/><Transform target="endAngle" value="180+{b}*0.25"/><Stroke color="{DAY}" thickness="11"/></Arc></PartDraw>\n'
     def t(y,M):
         h=f'floor({M}/60)';m=f'floor({M}%60)'
         x=lambda tpl,hh:text(206,y,120,32,24,tpl,(hh,m))
         return cond([('[IS_24_HOUR_MODE]',x('%d:%02d',h))],cond([(f'{M}<720',x('%d:%02d am',f'({h}+11)%12+1'))],x('%d:%02d pm',f'({h}+11)%12+1')))
+    o+=text(206,255,200,66,58,'%d-%d',DATE[::-1] if region in DAY_FIRST else DATE)
     return o+t(74,a)+t(354,b)+text(206,102,205,44,min(36,int(320/len(name))),name)
 def sunicon(n,up):
     im=Image.new('RGBA',(256,256));d=ImageDraw.Draw(im);Y=(247,247,0,255)
@@ -97,20 +98,20 @@ clock=cond([('[IS_24_HOUR_MODE]',clk('hh:mm','24',72))],clk('h:mm','12',76))
 active=weather+ring(76,72,106,WXC)+ring(32,178,106,STC)+img(65,188,40,'steps')+text(42,232,86,32,25,'%d',('[STEP_COUNT]',),'CENTER','NORMAL')
 active+=ring(90,284,106,HRC)+img(123,296,40,'heart')+text(100,338,86,32,25,'%d',('[HEART_RATE]',),'CENTER','NORMAL')
 active+=img(312,76,26,'ic_sunrise')+img(312,360,26,'ic_sunset')+rect(198,70,3,312)+rect(206,256,190,3)+img(131,49,18,'ic_watch')+text(150,40,72,36,28,'%d%%',('[BATTERY_PERCENT]',))
-active+=cond([('[IS_24_HOUR_MODE]','<Group name="none" x="0" y="0" width="1" height="1"/>')],text(206,142,80,34,28,'%s',("[HOUR_0_23] &lt; 12 ? &quot;AM&quot; : &quot;PM&quot;",)))+text(206,255,200,66,58,'%d-%d',DATE)+text(206,312,100,34,26,'%s',('[DAY_OF_WEEK_S]',))+moon
-active+='<ListConfiguration id="place">'+''.join(f'<ListOption id="{i}">{place(*p)}</ListOption>' for i,p in enumerate(CITIES))+'</ListConfiguration>\n'
+active+=cond([('[IS_24_HOUR_MODE]','<Group name="none" x="0" y="0" width="1" height="1"/>')],text(206,142,80,34,28,'%s',("[HOUR_0_23] &lt; 12 ? &quot;AM&quot; : &quot;PM&quot;",)))+text(206,312,100,34,26,'%s',('[DAY_OF_WEEK_S]',))+moon
+active+='<ListConfiguration id="place">'+''.join(f'<ListOption id="{c[0]}">{place(*c)}</ListOption>' for c in CITIES)+'</ListConfiguration>\n'
 sun="""<Group name="sundot" x="0" y="0" width="450" height="450" pivotX="0.5" pivotY="0.5"><Transform target="angle" value="180+([HOUR_0_23]*60+[MINUTE])*0.25"/><PartDraw x="0" y="0" width="450" height="450"><Ellipse x="213" y="3" width="24" height="24"><Fill color="#FFF7F700"/></Ellipse></PartDraw></Group>\n"""
 hide='<Variant mode="AMBIENT" target="alpha" value="110"/>'
 xml=f'''<?xml version="1.0" encoding="utf-8"?>
 <WatchFace width="450" height="450" clipShape="CIRCLE"><Metadata key="CLOCK_TYPE" value="DIGITAL"/><Metadata key="PREVIEW_TIME" value="10:10:00"/>
-<UserConfigurations><ListConfiguration id="place" displayName="place" defaultValue="{os.environ.get('SOLARSYNC_CITY',DEFAULT)}">{''.join(f'<ListOption id="{i}" displayName="city_{i}"/>' for i in range(len(CITIES)))}</ListConfiguration><ColorConfiguration id="theme" displayName="theme" defaultValue="{os.environ.get('SOLARSYNC_THEME','0')}"><ColorOption id="0" displayName="theme_pride" colors="#FFC766C1 #FF4D274B #FFDA0075 #FFC766C1 #FF0B4FD0"/><ColorOption id="1" displayName="theme_purple" colors="#FF8A14A8 #FF3A0A48 #FF8A14A8 #FF8A14A8 #FF8A14A8"/></ColorConfiguration></UserConfigurations>
+<UserConfigurations><ListConfiguration id="place" displayName="place" defaultValue="{os.environ.get('SOLARSYNC_CITY',DEFAULT)}">{''.join(f'<ListOption id="{c[0]}" displayName="city_{c[0]}"/>' for c in CITIES)}</ListConfiguration><ColorConfiguration id="theme" displayName="theme" defaultValue="{os.environ.get('SOLARSYNC_THEME','0')}"><ColorOption id="0" displayName="theme_pride" colors="#FFC766C1 #FF4D274B #FFDA0075 #FFC766C1 #FF0B4FD0"/><ColorOption id="1" displayName="theme_purple" colors="#FF8A14A8 #FF3A0A48 #FF8A14A8 #FF8A14A8 #FF8A14A8"/></ColorConfiguration></UserConfigurations>
 <Scene backgroundColor="#FF000000"><Group name="active" x="0" y="0" width="450" height="450">{hide}{active}{sun}</Group>
 {slot.replace('<DefaultProviderPolicy',hide+'<DefaultProviderPolicy',1)}{clock}</Scene></WatchFace>'''
 for kv in filter(None,FAKE.split(';')):
     k,v=kv.split('=',1);assert k in xml,k;xml=xml.replace(k,v)
 open(B+'/res/raw/watchface.xml','w').write(xml)
 open(B+'/res/xml/watch_face_info.xml','w').write('<?xml version="1.0" encoding="utf-8"?><WatchFaceInfo><Preview value="@drawable/preview"/><Category value="CATEGORY_EMPTY"/><AvailableInRetail value="false"/><Editable value="true"/></WatchFaceInfo>')
-open(B+'/res/values/strings.xml','w').write('''<resources><string name="app_name">SolarSync</string><string name="place">Location</string>'''+''.join(f'<string name="city_{i}">{c[0]}</string>' for i,c in enumerate(CITIES))+'''<string name="theme">Colors</string><string name="theme_pride">PinkPurpleBlue</string><string name="theme_purple">Purple</string><string name="phone_battery">Phone battery</string></resources>''')
+open(B+'/res/values/strings.xml','w').write('''<resources><string name="app_name">SolarSync</string><string name="place">Location</string>'''+''.join('<string name="city_%d">%s, %s</string>'%(c[0],c[1].replace("'","\\'"),c[2]) for c in CITIES)+'''<string name="theme">Colors</string><string name="theme_pride">PinkPurpleBlue</string><string name="theme_purple">Purple</string><string name="phone_battery">Phone battery</string></resources>''')
 p=Image.new('RGB',(450,450));d=ImageDraw.Draw(p);d.ellipse((10,10,440,440),outline=(77,39,75),width=11);d.arc((10,10,440,440),205,345,fill=(199,102,193),width=11)
 for x,y,c in((76,72,(218,0,117)),(32,178,(199,102,193)),(90,284,(11,79,208))):d.ellipse((x,y,x+106,y+106),outline=c,width=8)
 if os.path.exists(R+'/preview.png'):p=Image.open(R+'/preview.png').convert('RGBA').resize((450,450),Image.LANCZOS)
