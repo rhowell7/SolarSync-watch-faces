@@ -34,6 +34,8 @@ SolarSync is designed for those who want to stay in tune with the natural rhythm
 
 **Phone battery:** install [Phone Battery Complication](https://github.com/amoledwatchfaces/Phone-Battery-Complication-Wear-OS) on your phone and watch, then choose it for the slot at the top.
 
+**Battery:** the always-on (dimmed) screen shows only the time, date, batteries, sunrise and sunset, weather, steps and heart rate, with no rings, so it lights well under a fifth of the screen.
+
 **Good to know:** sunrise and sunset are calculated for the city you pick, so there's no GPS use, and the watch must be set to that city's time zone. Times are within about 2 minutes. The moon is drawn for the Northern Hemisphere. Dates are day-first for cities in Mexico and Europe. Don't see your city? [Add it](#adding-a-city) or [open an issue](https://github.com/rhowell7/SolarSync-watch-faces/issues).
 
 **Cities (62):**

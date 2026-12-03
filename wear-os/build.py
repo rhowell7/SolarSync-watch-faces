@@ -59,15 +59,17 @@ def text(x,y,w,h,size,tpl,params=(),align='START',weight='BOLD',color='#FFFFFFFF
     body=f'<Template>{tpl}{ps}</Template>' if params else tpl
     return f'<PartText x="{x}" y="{y}" width="{w}" height="{h}"><Text align="{align}"><Font family="SYNC_TO_DEVICE" size="{size}" weight="{weight}" color="{color}">{body}</Font></Text></PartText>\n'
 DAY,DIM,WXC,STC,HRC=('[CONFIGURATION.theme.%d]'%i for i in range(5))
-def ring(x,y,d,col,t=8):return f'<PartDraw x="{x}" y="{y}" width="{d}" height="{d}"><Ellipse x="{t/2}" y="{t/2}" width="{d-t}" height="{d-t}"><Stroke color="{col}" thickness="{t}"/></Ellipse></PartDraw>\n'
-def img(x,y,w,n):return f'<PartImage x="{x}" y="{y}" width="{w}" height="{w}"><Image resource="{n}"/></PartImage>\n'
+# Hidden on the always-on screen, which shows most of the day: lit pixels there cost the most battery.
+AOFF='<Variant mode="AMBIENT" target="alpha" value="0"/>'
+def ring(x,y,d,col,t=8):return f'<PartDraw x="{x}" y="{y}" width="{d}" height="{d}">{AOFF}<Ellipse x="{t/2}" y="{t/2}" width="{d-t}" height="{d-t}"><Stroke color="{col}" thickness="{t}"/></Ellipse></PartDraw>\n'
+def img(x,y,w,n,ambient=True):return f'<PartImage x="{x}" y="{y}" width="{w}" height="{w}">{"" if ambient else AOFF}<Image resource="{n}"/></PartImage>\n'
 def rect(x,y,w,h):return f'<PartDraw x="{x}" y="{y}" width="{w}" height="{h}"><Rectangle x="0" y="0" width="{w}" height="{h}"><Fill color="{STC}"/></Rectangle></PartDraw>\n'
 def cond(cases,default):
     return '<Condition><Expressions>'+''.join(f'<Expression name="c{i}"><![CDATA[{e}]]></Expression>' for i,(e,_) in enumerate(cases))+'</Expressions>'+''.join(f'<Compare expression="c{i}">{b}</Compare>' for i,(_,b) in enumerate(cases))+f'<Default>{default}</Default></Condition>\n'
 def place(cid,name,region,lat,lon,std,zone):
     a,b=(expression(lat,lon,std,w,6 if lat>50 else 4) for w in(0,1))
-    o='<PartDraw x="0" y="0" width="450" height="450"><Arc centerX="225" centerY="225" width="420" height="420" startAngle="0" endAngle="360"><Stroke color="%s" thickness="11"/></Arc></PartDraw>'%DIM
-    o+=f'<PartDraw x="0" y="0" width="450" height="450"><Arc centerX="225" centerY="225" width="420" height="420" startAngle="290" endAngle="420" direction="CLOCKWISE"><Transform target="startAngle" value="180+{a}*0.25"/><Transform target="endAngle" value="180+{b}*0.25"/><Stroke color="{DAY}" thickness="11"/></Arc></PartDraw>\n'
+    o='<PartDraw x="0" y="0" width="450" height="450">'+AOFF+'<Arc centerX="225" centerY="225" width="420" height="420" startAngle="0" endAngle="360"><Stroke color="%s" thickness="11"/></Arc></PartDraw>'%DIM
+    o+=f'<PartDraw x="0" y="0" width="450" height="450">{AOFF}<Arc centerX="225" centerY="225" width="420" height="420" startAngle="290" endAngle="420" direction="CLOCKWISE"><Transform target="startAngle" value="180+{a}*0.25"/><Transform target="endAngle" value="180+{b}*0.25"/><Stroke color="{DAY}" thickness="11"/></Arc></PartDraw>\n'
     def t(y,M):
         h=f'floor({M}/60)';m=f'floor({M}%60)'
         x=lambda tpl,hh:text(206,y,120,32,24,tpl,(hh,m))
@@ -86,7 +88,7 @@ def sunicon(n,up):
 sunicon('ic_sunrise',True);sunicon('ic_sunset',False)
 age='(([DAY_OF_YEAR]+365*([YEAR]-2026)+floor(([YEAR]-2025)/4)+40.612+[HOUR_0_23]/24)%29.530588)'
 mk=f'(floor({age}/29.530588*{N}+0.5)%{N})'
-moon=cond([(f'{mk}=={k}',img(332,316,50,f'moon_{k}')) for k in range(1,N)],img(332,316,50,'moon_0'))
+moon=cond([(f'{mk}=={k}',img(332,316,50,f'moon_{k}',False)) for k in range(1,N)],img(332,316,50,'moon_0',False))
 w='[WEATHER.CONDITION]';wx=lambda n:img(110,88,38,'wx_'+n)
 is_=lambda *v:'||'.join(f'{w}=={i}' for i in v)
 weather=cond([(f'({is_(1,8)})&&[WEATHER.IS_DAY]',wx('sun')),(is_(1,8),wx('moonclear')),(is_(14),wx('partly')),(is_(3,13),wx('fog')),(is_(15),wx('wind')),(is_(9),wx('storm')),(is_(4,6,12),wx('rain')),(is_(5,7,10,11),wx('snow'))],wx('cloud'))
@@ -97,10 +99,10 @@ def clk(f,h,z):return f'<DigitalClock x="206" y="174" width="215" height="84"><V
 clock=cond([('[IS_24_HOUR_MODE]',clk('hh:mm','24',72))],clk('h:mm','12',76))
 active=weather+ring(76,72,106,WXC)+ring(32,178,106,STC)+img(65,188,40,'steps')+text(42,232,86,32,25,'%d',('[STEP_COUNT]',),'CENTER','NORMAL')
 active+=ring(90,284,106,HRC)+img(123,296,40,'heart')+text(100,338,86,32,25,'%d',('[HEART_RATE]',),'CENTER','NORMAL')
-active+=img(312,76,26,'ic_sunrise')+img(312,360,26,'ic_sunset')+rect(198,70,3,312)+rect(206,256,190,3)+img(131,49,18,'ic_watch')+text(150,40,72,36,28,'%d%%',('[BATTERY_PERCENT]',))
+active+=img(312,76,26,'ic_sunrise',False)+img(312,360,26,'ic_sunset',False)+rect(198,70,3,312)+rect(206,256,190,3)+img(131,49,18,'ic_watch')+text(150,40,72,36,28,'%d%%',('[BATTERY_PERCENT]',))
 active+=cond([('[IS_24_HOUR_MODE]','<Group name="none" x="0" y="0" width="1" height="1"/>')],text(206,142,80,34,28,'%s',("[HOUR_0_23] &lt; 12 ? &quot;AM&quot; : &quot;PM&quot;",)))+text(206,312,100,34,26,'%s',('[DAY_OF_WEEK_S]',))+moon
 active+='<ListConfiguration id="place">'+''.join(f'<ListOption id="{c[0]}">{place(*c)}</ListOption>' for c in CITIES)+'</ListConfiguration>\n'
-sun="""<Group name="sundot" x="0" y="0" width="450" height="450" pivotX="0.5" pivotY="0.5"><Transform target="angle" value="180+([HOUR_0_23]*60+[MINUTE])*0.25"/><PartDraw x="0" y="0" width="450" height="450"><Ellipse x="213" y="3" width="24" height="24"><Fill color="#FFF7F700"/></Ellipse></PartDraw></Group>\n"""
+sun="""<Group name="sundot" x="0" y="0" width="450" height="450" pivotX="0.5" pivotY="0.5"><Variant mode="AMBIENT" target="alpha" value="0"/><Transform target="angle" value="180+([HOUR_0_23]*60+[MINUTE])*0.25"/><PartDraw x="0" y="0" width="450" height="450"><Ellipse x="213" y="3" width="24" height="24"><Fill color="#FFF7F700"/></Ellipse></PartDraw></Group>\n"""
 hide='<Variant mode="AMBIENT" target="alpha" value="110"/>'
 xml=f'''<?xml version="1.0" encoding="utf-8"?>
 <WatchFace width="450" height="450" clipShape="CIRCLE"><Metadata key="CLOCK_TYPE" value="DIGITAL"/><Metadata key="PREVIEW_TIME" value="10:10:00"/>

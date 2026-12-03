@@ -62,5 +62,16 @@ class Faces(unittest.TestCase):
         self.assertLessEqual({i.get('resource') for i in ROOT.iter('Image')}, have)
 
 
-if __name__ == '__main__':
+    def test_always_on_screen_is_minimal(self):
+        """Rings, arcs, moon, sun dot and sun icons are hidden when dimmed, to save battery."""
+        hidden = lambda e: any(v.get('mode') == 'AMBIENT' and v.get('value') == '0' for v in e.findall('Variant'))
+        for d in ROOT.iter('PartDraw'):
+            if d.find('Ellipse') is not None and d.find('Ellipse').find('Stroke') is not None or d.find('Arc') is not None:
+                self.assertTrue(hidden(d), ET.tostring(d)[:120])
+        for i in ROOT.iter('PartImage'):
+            if i.find('Image').get('resource', '').startswith(('moon_', 'ic_sun')):
+                self.assertTrue(hidden(i), i.find('Image').get('resource'))
+        self.assertTrue(hidden(next(g for g in ROOT.iter('Group') if g.get('name') == 'sundot')))
+
+if __name == '__main__':
     unittest.main()
