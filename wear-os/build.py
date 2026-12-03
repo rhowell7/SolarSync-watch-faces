@@ -8,7 +8,7 @@ R=os.path.dirname(os.path.abspath(__file__));B=R+'/out'
 SDK=os.environ.get('ANDROID_HOME',os.path.expanduser('~/Android/Sdk'))
 TOOLS=os.environ.get('BUILD_TOOLS',SDK+'/build-tools/35.0.0')
 JAR=os.environ.get('ANDROID_JAR',SDK+'/platforms/android-35/android.jar')
-KEYSTORE=os.environ.get('SOLARSYNC_KEYSTORE')   # release key; unset = local debug key
+KEYSTORE=os.environ.get('SOLARSYNC_KEYSTORE')   # release keystore (key alias: SOLARSYNC_KEY_ALIAS, default solarsync); unset = local debug key
 PKG=os.environ.get('SOLARSYNC_PKG','io.github.rhowell7.solarsync')
 FAKE=os.environ.get('SOLARSYNC_FAKE','')        # testing only: "[WEATHER.CONDITION]=9;[MONTH]=12"
 shutil.rmtree(B,ignore_errors=True)
@@ -123,7 +123,7 @@ run(TOOLS+'/aapt2','compile','--dir',B+'/res','-o',B+'/res.zip')
 run(TOOLS+'/aapt2','link','-I',JAR,'--manifest',B+'/AndroidManifest.xml','-o',B+'/u.apk',B+'/res.zip')
 run(TOOLS+'/zipalign','-f','4',B+'/u.apk',B+'/a.apk')
 if KEYSTORE:  # apksigner asks for the password itself; it is never stored or passed here
-    run(TOOLS+'/apksigner','sign','--ks',KEYSTORE,'--out',R+'/solarsync.apk',B+'/a.apk')
+    run(TOOLS+'/apksigner','sign','--ks',KEYSTORE,'--ks-key-alias',os.environ.get('SOLARSYNC_KEY_ALIAS','solarsync'),'--out',R+'/solarsync.apk',B+'/a.apk')
 else:
     ks=os.path.expanduser('~/.android/debug.keystore')
     if not os.path.exists(ks):
