@@ -73,5 +73,5 @@ class Faces(unittest.TestCase):
                 self.assertTrue(hidden(i), i.find('Image').get('resource'))
         self.assertTrue(hidden(next(g for g in ROOT.iter('Group') if g.get('name') == 'sundot')))
 
-if __name == '__main__':
+if __name__ == '__main__':
     unittest.main()
